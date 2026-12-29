@@ -7,7 +7,7 @@
   <style>
     body { font-family: system-ui, sans-serif; margin: 16px; background: #f6f7f9; color: #111; }
     .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-    input, textarea, button { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border-radius: 8px; border: 1px solid #ccc; font-size: 15px; }
+    input, button { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border-radius: 8px; border: 1px solid #ccc; font-size: 15px; }
     button { background: #16a34a; color: #fff; border: none; font-weight: 600; cursor: pointer; }
     button.secondary { background: #334155; }
     button.danger { background: #dc2626; width: auto; padding: 6px 12px; font-size: 13px; }
@@ -28,9 +28,11 @@
     <h3>إضافة / تعديل منتج</h3>
     <input id="pId" type="hidden" />
     <label>اسم المنتج</label>
-    <input id="pName" placeholder="مثال: عباية سوداء" />
-    <label>السعر</label>
-    <input id="pPrice" type="number" step="any" placeholder="مثال: 45" />
+    <input id="pName" placeholder="مثال: طقم بيجامه مخمل" />
+    <label>القسم</label>
+    <input id="pCat" placeholder="طقم بيجامه" />
+    <label>السعر (د.ع)</label>
+    <input id="pPrice" type="number" step="any" placeholder="16000" />
     <label>رابط الصورة</label>
     <input id="pImg" placeholder="https://..." />
     <button onclick="saveProduct()">حفظ في القائمة</button>
@@ -47,7 +49,8 @@
     const REPO = 'malak-store';
     const PATH = 'products.json';
     const BRANCH = 'main';
-    let products = [];
+
+    let storeDoc = { settings: {}, products: [] };
     let fileSha = null;
 
     const tokenInput = document.getElementById('token');
@@ -56,26 +59,55 @@
 
     function setStatus(msg) { document.getElementById('status').textContent = msg; }
 
+    function decodeUtf8(base64) {
+      const bin = atob(base64.replace(/\n/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+
+    function encodeUtf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    async function fetchFile(token) {
+      const res = await fetch(
+        `https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}?ref=${BRANCH}&t=${Date.now()}`,
+        { cache: 'no-store', headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' } }
+      );
+      if (!res.ok) throw new Error('فشل التحميل: ' + res.status);
+      return res.json();
+    }
+
     async function loadProducts() {
       const token = tokenInput.value.trim();
       if (!token) return setStatus('أدخل التوكن أولاً.');
       setStatus('جاري التحميل...');
-      const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}?ref=${BRANCH}`, {
-        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
-      });
-      if (!res.ok) return setStatus('فشل التحميل: ' + res.status);
-      const data = await res.json();
-      fileSha = data.sha;
-      const decoded = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ''))));
-      const parsed = JSON.parse(decoded);
-      products = Array.isArray(parsed) ? parsed : (parsed.products || []);
-      renderList();
-      setStatus(`تم تحميل ${products.length} منتج.`);
+      try {
+        const data = await fetchFile(token);
+        fileSha = data.sha;
+        const parsed = JSON.parse(decodeUtf8(data.content));
+        if (Array.isArray(parsed)) {
+          storeDoc = { settings: {}, products: parsed };
+        } else {
+          storeDoc = {
+            settings: parsed.settings || {},
+            products: Array.isArray(parsed.products) ? parsed.products : []
+          };
+        }
+        renderList();
+        setStatus(`تم تحميل ${storeDoc.products.length} منتج.`);
+      } catch (e) {
+        setStatus(e.message);
+      }
     }
 
     function renderList() {
       const list = document.getElementById('list');
-      list.innerHTML = products.map((p, i) => `
+      list.innerHTML = storeDoc.products.map((p, i) => `
         <div class="item">
           <div><strong>${p.name || 'بدون اسم'}</strong> — ${p.price ?? ''}</div>
           <div style="display:flex;gap:6px;">
@@ -87,44 +119,48 @@
     }
 
     function editItem(i) {
-      const p = products[i];
+      const p = storeDoc.products[i];
       document.getElementById('pId').value = i;
       document.getElementById('pName').value = p.name || '';
+      document.getElementById('pCat').value = p.category || 'طقم بيجامه';
       document.getElementById('pPrice').value = p.price ?? '';
       document.getElementById('pImg').value = p.image || '';
     }
 
     function deleteItem(i) {
-      products.splice(i, 1);
+      storeDoc.products.splice(i, 1);
       renderList();
     }
 
     function saveProduct() {
       const idx = document.getElementById('pId').value;
+      const existing = idx !== '' ? storeDoc.products[Number(idx)] : null;
       const item = {
-        id: idx !== '' && products[idx]?.id ? products[idx].id : Date.now(),
+        id: existing?.id || ('p' + Date.now()),
         name: document.getElementById('pName').value.trim(),
-        price: Number(document.getElementById('pPrice').value),
-        image: document.getElementById('pImg').value.trim()
+        category: document.getElementById('pCat').value.trim() || existing?.category || 'طقم بيجامه',
+        price: Number(document.getElementById('pPrice').value || 0),
+        oldPrice: existing?.oldPrice ?? null,
+        sizes: existing?.sizes || ['فري سايز'],
+        colors: existing?.colors || [],
+        desc: existing?.desc || '',
+        image: document.getElementById('pImg').value.trim() || existing?.image || 'https://placehold.co/400x450/2a221a/e5c17b?text=Product',
+        offer: existing?.offer ?? false,
+        soldOut: existing?.soldOut ?? false
       };
       if (!item.name) return setStatus('اكتب اسم المنتج.');
-      if (idx !== '') products[Number(idx)] = item;
-      else products.push(item);
-      document.getElementById('pId').value = '';
-      document.getElementById('pName').value = '';
-      document.getElementById('pPrice').value = '';
-      document.getElementById('pImg').value = '';
+      if (idx !== '') storeDoc.products[Number(idx)] = item;
+      else storeDoc.products.unshift(item);
+
+      ['pId', 'pName', 'pCat', 'pPrice', 'pImg'].forEach(id => document.getElementById(id).value = '');
       renderList();
-      setStatus('تم التحديث محلياً. اضغط "نشر التعديلات إلى products.json" لتطبيق التغيير.');
+      setStatus('تم التحديث محلياً. اضغط "نشر التعديلات إلى products.json".');
     }
 
-    async function publishToGitHub() {
-      const token = tokenInput.value.trim();
-      if (!token) return setStatus('أدخل التوكن أولاً.');
-      setStatus('جاري النشر...');
-      const content = btoa(unescape(encodeURIComponent(JSON.stringify(products, null, 2))));
+    async function putFile(token, sha) {
+      const content = encodeUtf8(JSON.stringify(storeDoc, null, 2));
       const body = { message: 'Update products.json from mobile admin', content, branch: BRANCH };
-      if (fileSha) body.sha = fileSha;
+      if (sha) body.sha = sha;
       const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`, {
         method: 'PUT',
         headers: {
@@ -135,9 +171,26 @@
         body: JSON.stringify(body)
       });
       const data = await res.json();
-      if (!res.ok) return setStatus('فشل النشر: ' + (data.message || res.status));
-      fileSha = data.content.sha;
-      setStatus('تم النشر بنجاح! سيظهر التحديث في المتجر خلال لحظات.');
+      return { res, data };
+    }
+
+    async function publishToGitHub() {
+      const token = tokenInput.value.trim();
+      if (!token) return setStatus('أدخل التوكن أولاً.');
+      setStatus('جاري النشر...');
+      try {
+        let { res, data } = await putFile(token, fileSha);
+        if (res.status === 409) {
+          const latest = await fetchFile(token);
+          fileSha = latest.sha;
+          ({ res, data } = await putFile(token, fileSha));
+        }
+        if (!res.ok) return setStatus('فشل النشر: ' + (data.message || res.status));
+        fileSha = data.content.sha;
+        setStatus('تم النشر بنجاح مع الحفاظ على الإعدادات.');
+      } catch (e) {
+        setStatus(e.message);
+      }
     }
   </script>
 </body>
