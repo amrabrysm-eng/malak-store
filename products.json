@@ -1,139 +1,106 @@
-{
-  "settings": {
-    "storeName": "ملك ستور | Malak Store",
-    "tagline": "حلوه انتي مثل الكوت",
-    "banner": "توصيل سريع للكوت وجميع المحافظات • تشكيلة مختارة من ملك ستور • الدفع عند الاستلام",
-    "logo": "https://placehold.co/100x100/2a221a/e5c17b?text=MS",
-    "whatsapp": "9647726517992",
-    "views": 115,
-    "shipping": {
-      "الكوت / واسط": 2000,
-      "بغداد": 4000,
-      "البصرة": 5000,
-      "باقي المحافظات": 5000
-    },
-    "coupons": {
-      "SAVE10": 10
-    }
+[
+  {
+    "id": "p1",
+    "name": "طقم بيجامه مخمل عنابي",
+    "price": 16000,
+    "image": "https://placehold.co/400x450/5a1e2d/f7e7c4?text=Velvet+Set"
   },
-  "products": [
-    {
-      "id": "p1",
-      "name": "طقم بيجامه مخمل عنابي",
-      "category": "طقم بيجامه",
-      "price": 16000,
-      "oldPrice": 20000,
-      "sizes": [
-        "فري سايز",
-        "L",
-        "XL"
-      ],
-      "colors": [
-        "عنابي",
-        "أسود"
-      ],
-      "desc": "خامة مخمل تركي ناعم",
-      "image": "https://placehold.co/400x450/5a1e2d/f7e7c4?text=Velvet+Set",
-      "offer": true,
-      "soldOut": false
-    },
-    {
-      "id": "p2",
-      "name": "بوكس الكرسمس والهدايا",
-      "category": "بكجات وهدايا",
-      "price": 20000,
-      "oldPrice": 25000,
-      "sizes": [
-        "M",
-        "L",
-        "XL",
-        "2XL"
-      ],
-      "colors": [
-        "أحمر"
-      ],
-      "desc": "بوكس هدايا متكامل",
-      "image": "https://placehold.co/400x450/7a1c1c/ffffff?text=Gift+Box",
-      "offer": true,
-      "soldOut": false
-    },
-    {
-      "id": "p3",
-      "name": "دشداشة كشمير مطرزة",
-      "category": "قسم الدشداشه",
-      "price": 18500,
-      "oldPrice": 22000,
-      "sizes": [
-        "M",
-        "L",
-        "XL",
-        "XXL"
-      ],
-      "colors": [
-        "زيتوني",
-        "أسود"
-      ],
-      "desc": "كشمير درجة أولى",
-      "image": "https://placehold.co/400x450/2d3a2f/e5c17b?text=Dishdasha",
-      "offer": true,
-      "soldOut": false
-    },
-    {
-      "id": "p4",
-      "name": "طقم لانجري دانتيل ناعم",
-      "category": "لانجري",
-      "price": 15000,
-      "oldPrice": null,
-      "sizes": [
-        "M",
-        "L",
-        "XL"
-      ],
-      "colors": [
-        "خمري",
-        "أبيض"
-      ],
-      "desc": "دانتيل راقٍ عالي الجودة",
-      "image": "https://placehold.co/400x450/4f3833/f7e7c4?text=Lingerie",
-      "offer": false,
-      "soldOut": false
-    },
-    {
-      "id": "p5",
-      "name": "طقم بيجامه مخمل نيلي",
-      "category": "طقم بيجامه",
-      "price": 13000,
-      "oldPrice": null,
-      "sizes": [
-        "XXL"
-      ],
-      "colors": [
-        "نيلي"
-      ],
-      "desc": "دافئ ومريح للاستخدام اليومي",
-      "image": "https://placehold.co/400x450/1b2845/ffffff?text=Navy+Set",
-      "offer": false,
-      "soldOut": true
-    },
-    {
-      "id": "p6",
-      "name": "جوارب شتوية ناعمة",
-      "category": "اكسسوارات",
-      "price": 2000,
-      "oldPrice": null,
-      "sizes": [
-        "M",
-        "L",
-        "XL"
-      ],
-      "colors": [
-        "أحمر",
-        "رمادي"
-      ],
-      "desc": "قطن شتوي دافئ",
-      "image": "https://placehold.co/400x450/444444/e5c17b?text=Socks",
-      "offer": false,
-      "soldOut": true
-    }
-  ]
-}
+  {
+    "id": "p2",
+    "name": "بوكس الكرسمس والهدايا",
+    "category": "بكجات وهدايا",
+    "price": 20000,
+    "oldPrice": 25000,
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "colors": [
+      "أحمر"
+    ],
+    "desc": "بوكس هدايا متكامل",
+    "image": "https://placehold.co/400x450/7a1c1c/ffffff?text=Gift+Box",
+    "offer": true,
+    "soldOut": false
+  },
+  {
+    "id": "p3",
+    "name": "دشداشة كشمير مطرزة",
+    "category": "قسم الدشداشه",
+    "price": 18500,
+    "oldPrice": 22000,
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      "زيتوني",
+      "أسود"
+    ],
+    "desc": "كشمير درجة أولى",
+    "image": "https://placehold.co/400x450/2d3a2f/e5c17b?text=Dishdasha",
+    "offer": true,
+    "soldOut": false
+  },
+  {
+    "id": "p4",
+    "name": "طقم لانجري دانتيل ناعم",
+    "category": "لانجري",
+    "price": 15000,
+    "oldPrice": null,
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "خمري",
+      "أبيض"
+    ],
+    "desc": "دانتيل راقٍ عالي الجودة",
+    "image": "https://placehold.co/400x450/4f3833/f7e7c4?text=Lingerie",
+    "offer": false,
+    "soldOut": false
+  },
+  {
+    "id": "p5",
+    "name": "طقم بيجامه مخمل نيلي",
+    "category": "طقم بيجامه",
+    "price": 13000,
+    "oldPrice": null,
+    "sizes": [
+      "XXL"
+    ],
+    "colors": [
+      "نيلي"
+    ],
+    "desc": "دافئ ومريح للاستخدام اليومي",
+    "image": "https://placehold.co/400x450/1b2845/ffffff?text=Navy+Set",
+    "offer": false,
+    "soldOut": true
+  },
+  {
+    "id": "p6",
+    "name": "جوارب شتوية ناعمة",
+    "category": "اكسسوارات",
+    "price": 2000,
+    "oldPrice": null,
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "أحمر",
+      "رمادي"
+    ],
+    "desc": "قطن شتوي دافئ",
+    "image": "https://placehold.co/400x450/444444/e5c17b?text=Socks",
+    "offer": false,
+    "soldOut": true
+  }
+]
