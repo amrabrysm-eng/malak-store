@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة منتجات متجر ملاك</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; background: #f6f7f9; color: #111; }
+    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    input, textarea, button { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border-radius: 8px; border: 1px solid #ccc; font-size: 15px; }
+    button { background: #16a34a; color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #334155; }
+    button.danger { background: #dc2626; width: auto; padding: 6px 12px; font-size: 13px; }
+    .item { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid #eee; padding: 10px 0; }
+    .status { font-size: 14px; margin-top: 8px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h3>إعداد الاتصال بـ GitHub</h3>
+    <label>Fine-grained Token (يُحفظ على جهازك فقط)</label>
+    <input id="token" type="password" placeholder="github_pat_..." />
+    <button class="secondary" onclick="loadProducts()">تحميل المنتجات الحالية</button>
+    <div id="status" class="status"></div>
+  </div>
+
+  <div class="card">
+    <h3>إضافة / تعديل منتج</h3>
+    <input id="pId" type="hidden" />
+    <label>اسم المنتج</label>
+    <input id="pName" placeholder="مثال: عباية سوداء" />
+    <label>السعر</label>
+    <input id="pPrice" type="number" step="any" placeholder="مثال: 45" />
+    <label>رابط الصورة</label>
+    <input id="pImg" placeholder="https://..." />
+    <button onclick="saveProduct()">حفظ في القائمة</button>
+  </div>
+
+  <div class="card">
+    <h3>المنتجات</h3>
+    <div id="list"></div>
+    <button onclick="publishToGitHub()">نشر التعديلات إلى products.json</button>
+  </div>
+
+  <script>
+    const OWNER = 'amrabrysm-eng';
+    const REPO = 'malak-store';
+    const PATH = 'products.json';
+    const BRANCH = 'main';
+    let products = [];
+    let fileSha = null;
+
+    const tokenInput = document.getElementById('token');
+    tokenInput.value = localStorage.getItem('malak_gh_token') || '';
+    tokenInput.addEventListener('input', () => localStorage.setItem('malak_gh_token', tokenInput.value.trim()));
+
+    function setStatus(msg) { document.getElementById('status').textContent = msg; }
+
+    async function loadProducts() {
+      const token = tokenInput.value.trim();
+      if (!token) return setStatus('أدخل التوكن أولاً.');
+      setStatus('جاري التحميل...');
+      const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}?ref=${BRANCH}`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+      });
+      if (!res.ok) return setStatus('فشل التحميل: ' + res.status);
+      const data = await res.json();
+      fileSha = data.sha;
+      const decoded = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ''))));
+      const parsed = JSON.parse(decoded);
+      products = Array.isArray(parsed) ? parsed : (parsed.products || []);
+      renderList();
+      setStatus(`تم تحميل ${products.length} منتج.`);
+    }
+
+    function renderList() {
+      const list = document.getElementById('list');
+      list.innerHTML = products.map((p, i) => `
+        <div class="item">
+          <div><strong>${p.name || 'بدون اسم'}</strong> — ${p.price ?? ''}</div>
+          <div style="display:flex;gap:6px;">
+            <button class="danger" style="background:#2563eb" onclick="editItem(${i})">تعديل</button>
+            <button class="danger" onclick="deleteItem(${i})">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function editItem(i) {
+      const p = products[i];
+      document.getElementById('pId').value = i;
+      document.getElementById('pName').value = p.name || '';
+      document.getElementById('pPrice').value = p.price ?? '';
+      document.getElementById('pImg').value = p.image || '';
+    }
+
+    function deleteItem(i) {
+      products.splice(i, 1);
+      renderList();
+    }
+
+    function saveProduct() {
+      const idx = document.getElementById('pId').value;
+      const item = {
+        id: idx !== '' && products[idx]?.id ? products[idx].id : Date.now(),
+        name: document.getElementById('pName').value.trim(),
+        price: Number(document.getElementById('pPrice').value),
+        image: document.getElementById('pImg').value.trim()
+      };
+      if (!item.name) return setStatus('اكتب اسم المنتج.');
+      if (idx !== '') products[Number(idx)] = item;
+      else products.push(item);
+      document.getElementById('pId').value = '';
+      document.getElementById('pName').value = '';
+      document.getElementById('pPrice').value = '';
+      document.getElementById('pImg').value = '';
+      renderList();
+      setStatus('تم التحديث محلياً. اضغط "نشر التعديلات إلى products.json" لتطبيق التغيير.');
+    }
+
+    async function publishToGitHub() {
+      const token = tokenInput.value.trim();
+      if (!token) return setStatus('أدخل التوكن أولاً.');
+      setStatus('جاري النشر...');
+      const content = btoa(unescape(encodeURIComponent(JSON.stringify(products, null, 2))));
+      const body = { message: 'Update products.json from mobile admin', content, branch: BRANCH };
+      if (fileSha) body.sha = fileSha;
+      const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) return setStatus('فشل النشر: ' + (data.message || res.status));
+      fileSha = data.content.sha;
+      setStatus('تم النشر بنجاح! سيظهر التحديث في المتجر خلال لحظات.');
+    }
+  </script>
+</body>
+</html>
