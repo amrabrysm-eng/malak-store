@@ -28,23 +28,8 @@
   {
     "id": "p3",
     "name": "دشداشة كشمير مطرزة",
-    "category": "قسم الدشداشه",
     "price": 18500,
-    "oldPrice": 22000,
-    "sizes": [
-      "M",
-      "L",
-      "XL",
-      "XXL"
-    ],
-    "colors": [
-      "زيتوني",
-      "أسود"
-    ],
-    "desc": "كشمير درجة أولى",
-    "image": "https://placehold.co/400x450/2d3a2f/e5c17b?text=Dishdasha",
-    "offer": true,
-    "soldOut": false
+    "image": "https://placehold.co/400x450/2d3a2f/e5c17b?text=Dishdasha"
   },
   {
     "id": "p4",
